@@ -3,7 +3,7 @@ package com.cesur.javGdaniM.presentation.controller;
 import com.cesur.javGdaniM.data.entidad.Entrevista;
 import com.cesur.javGdaniM.data.entidad.EstadoCandidatura;
 import com.cesur.javGdaniM.data.entidad.Oferta;
-import com.cesur.javGdaniM.data.repositorio.EntrevistaJdbcDAO;
+import com.cesur.javGdaniM.data.repositorio.EntrevistaJpaDAO;
 import com.cesur.javGdaniM.negocio.excepcion.IdNoEncontradoException;
 import com.cesur.javGdaniM.negocio.servicio.ServicioCandidatura;
 import javafx.beans.property.SimpleObjectProperty;
@@ -30,7 +30,7 @@ public class EntrevistaController {
     @FXML private Label lblEstadoOferta;
 
     @FXML private TableView<Entrevista> tablaEntrevistas;
-    @FXML private TableColumn<Entrevista, Integer> colId;
+    @FXML private TableColumn<Entrevista, Long> colId;
     @FXML private TableColumn<Entrevista, LocalDate> colFecha;
     @FXML private TableColumn<Entrevista, String> colTipo;
     @FXML private TableColumn<Entrevista, String> colResultado;
@@ -47,7 +47,7 @@ public class EntrevistaController {
     @FXML private Button btnCerrar;
 
     private final ServicioCandidatura servicio = new ServicioCandidatura();
-    private final EntrevistaJdbcDAO entrevistaJdbcDAO = new EntrevistaJdbcDAO();
+    private final EntrevistaJpaDAO entrevistaJpaDAO = new EntrevistaJpaDAO();
     private final ObservableList<Entrevista> entrevistasObs = FXCollections.observableArrayList();
 
     private Oferta ofertaActual;
@@ -99,8 +99,8 @@ public class EntrevistaController {
             lblEstadoOferta.setText("Empresa: - | Estado: -");
             return;
         }
-        String nombreEmpresa = (ofertaActual.getEmpresa() != null && ofertaActual.getEmpresa().nombre != null)
-                ? ofertaActual.getEmpresa().nombre
+        String nombreEmpresa = (ofertaActual.getEmpresa() != null && ofertaActual.getEmpresa().getNombre() != null)
+                ? ofertaActual.getEmpresa().getNombre()
                 : "Sin empresa";
         String estado = ofertaActual.getEstadoCandidatura() != null
                 ? ofertaActual.getEstadoCandidatura().name()
@@ -111,17 +111,17 @@ public class EntrevistaController {
     }
 
     private void refrescarEntrevistas() {
-        if (ofertaActual == null) {
+        if (ofertaActual == null || ofertaActual.getId() == null) {
             entrevistasObs.clear();
             return;
         }
-        List<Entrevista> lista = entrevistaJdbcDAO.findByOfertaId(ofertaActual.getId());
+        List<Entrevista> lista = entrevistaJpaDAO.findByOfertaId(ofertaActual.getId());
         entrevistasObs.setAll(lista);
     }
 
     @FXML
     private void onGuardarEntrevista() {
-        if (ofertaActual == null) {
+        if (ofertaActual == null || ofertaActual.getId() == null) {
             mostrarAlerta(Alert.AlertType.WARNING, "No hay ninguna oferta seleccionada.");
             return;
         }
@@ -141,7 +141,7 @@ public class EntrevistaController {
             }
 
             servicio.registrarEntrevista(
-                    ofertaActual.getId(),
+                    Math.toIntExact(ofertaActual.getId()),
                     fecha,
                     tipo,
                     notas,
@@ -149,8 +149,7 @@ public class EntrevistaController {
                     nuevoEstado
             );
 
-
-            ofertaActual = servicio.buscarPorId(ofertaActual.getId());
+            ofertaActual = servicio.buscarPorId(Math.toIntExact(ofertaActual.getId()));
             actualizarCabeceraOferta();
             refrescarEntrevistas();
             onLimpiarCampos();

@@ -1,20 +1,36 @@
 package com.cesur.javGdaniM.data.entidad;
 
+import jakarta.persistence.*;
 import java.time.LocalDate;
 
+@Entity
+@Table(name = "entrevista")
 public class Entrevista {
 
-    private long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "oferta_id", nullable = false)
     private Oferta oferta;
+
+    @Column
     private LocalDate fecha;
+
+    @Column
     private String tipo;
+
+    @Column(columnDefinition = "TEXT")
     private String notas;
+
+    @Column
     private String resultado;
 
     public Entrevista() {
     }
 
-    public Entrevista(int id, Oferta oferta, LocalDate fecha, String tipo, String notas, String resultado) {
+    public Entrevista(Long id, Oferta oferta, LocalDate fecha, String tipo, String notas, String resultado) {
         this.id = id;
         this.oferta = oferta;
         this.fecha = fecha;
@@ -23,11 +39,11 @@ public class Entrevista {
         this.resultado = resultado;
     }
 
-    public int getId() {
-        return Math.toIntExact(id);
+    public Long getId() {
+        return id;
     }
 
-    public void setId(int id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

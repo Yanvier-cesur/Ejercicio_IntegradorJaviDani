@@ -9,4 +9,4 @@ public interface DAO<T> {
         T save(T obj);
         void update(T entity);
         void deleteById(Long id);
-    }
+}

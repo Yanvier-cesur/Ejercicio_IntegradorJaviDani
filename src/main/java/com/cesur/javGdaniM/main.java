@@ -1,5 +1,6 @@
 package com.cesur.javGdaniM;
 
+import com.cesur.javGdaniM.data.repositorio.JpaUtil;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -27,6 +28,11 @@ public class main extends Application {
         primaryStage.setTitle("Gestión de Candidaturas v2.0");
         primaryStage.setScene(scene);
         primaryStage.show();
+    }
+
+    @Override
+    public void stop() {
+        JpaUtil.close();
     }
 
     public static void main(String[] args) {

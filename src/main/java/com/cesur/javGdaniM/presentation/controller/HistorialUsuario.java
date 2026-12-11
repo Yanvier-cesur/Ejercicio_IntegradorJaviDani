@@ -38,7 +38,7 @@ public class HistorialUsuario {
     private TableView<Oferta> tablaOfertas;
 
     @FXML
-    private TableColumn<Oferta, Integer> colId;
+    private TableColumn<Oferta, Long> colId;
 
     @FXML
     private TableColumn<Oferta, String> colTitulo;
@@ -84,8 +84,8 @@ public class HistorialUsuario {
         colTitulo.setCellValueFactory(new PropertyValueFactory<>("titulo"));
         colEmpresa.setCellValueFactory(cellData -> {
             Oferta oferta = cellData.getValue();
-            String nombreEmpresa = (oferta != null && oferta.getEmpresa() != null && oferta.getEmpresa().nombre != null)
-                    ? oferta.getEmpresa().nombre
+            String nombreEmpresa = (oferta != null && oferta.getEmpresa() != null && oferta.getEmpresa().getNombre() != null)
+                    ? oferta.getEmpresa().getNombre()
                     : "";
             return new SimpleStringProperty(nombreEmpresa);
         });
@@ -134,7 +134,7 @@ public class HistorialUsuario {
     public void onGuardarOferta() {
         try {
             Empresa empresaSeleccionada = comboEmpresa.getValue();
-            if (empresaSeleccionada == null) {
+            if (empresaSeleccionada == null || empresaSeleccionada.getId() == null) {
                 mostrarAlerta(Alert.AlertType.WARNING, "Empresa requerida",
                         "Selecciona una empresa antes de guardar la candidatura.");
                 return;
@@ -146,7 +146,7 @@ public class HistorialUsuario {
 
             servicioCandidatura.anadirCandidatura(
                     txtTitulo.getText(),
-                    empresaSeleccionada.id,
+                    empresaSeleccionada.getId(),
                     comboEstado.getValue(),
                     fechaFormateada
             );

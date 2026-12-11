@@ -45,41 +45,72 @@ public class PrincipalController {
 
     private static final DateTimeFormatter FORMATO_FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-    @FXML private Button btnMigrarCsv;
-    @FXML private ComboBox<Empresa> comboFiltroEmpresa;
-    @FXML private ComboBox<EstadoCandidatura> comboFiltroEstado;
-    @FXML private TextField txtFiltroSalarioMin;
-    @FXML private DatePicker dateFiltroDesde;
-    @FXML private Button btnFiltrar;
-    @FXML private Button btnLimpiarFiltros;
+    @FXML
+    private Button btnMigrarCsv;
+    @FXML
+    private ComboBox<Empresa> comboFiltroEmpresa;
+    @FXML
+    private ComboBox<EstadoCandidatura> comboFiltroEstado;
+    @FXML
+    private TextField txtFiltroSalarioMin;
+    @FXML
+    private DatePicker dateFiltroDesde;
+    @FXML
+    private Button btnFiltrar;
+    @FXML
+    private Button btnLimpiarFiltros;
 
-    @FXML private TableView<Oferta> tablaOfertas;
-    @FXML private TableColumn<Oferta, Long> colId;
-    @FXML private TableColumn<Oferta, String> colTitulo;
-    @FXML private TableColumn<Oferta, String> colEmpresa;
-    @FXML private TableColumn<Oferta, EstadoCandidatura> colEstado;
-    @FXML private TableColumn<Oferta, LocalDate> colFecha;
-    @FXML private TableColumn<Oferta, Double> colSalario;
+    @FXML
+    private TableView<Oferta> tablaOfertas;
+    @FXML
+    private TableColumn<Oferta, Long> colId;
+    @FXML
+    private TableColumn<Oferta, String> colTitulo;
+    @FXML
+    private TableColumn<Oferta, String> colEmpresa;
+    @FXML
+    private TableColumn<Oferta, EstadoCandidatura> colEstado;
+    @FXML
+    private TableColumn<Oferta, LocalDate> colFecha;
+    @FXML
+    private TableColumn<Oferta, Double> colSalario;
 
-    @FXML private TextField txtTitulo;
-    @FXML private ComboBox<Empresa> comboEmpresa;
-    @FXML private ComboBox<EstadoCandidatura> comboEstado;
-    @FXML private DatePicker dateFecha;
-    @FXML private TextField txtSalario;
-    @FXML private TextField txtEnlace;
-    @FXML private TextArea txtDescripcion;
+    @FXML
+    private TextField txtTitulo;
+    @FXML
+    private ComboBox<Empresa> comboEmpresa;
+    @FXML
+    private ComboBox<EstadoCandidatura> comboEstado;
+    @FXML
+    private DatePicker dateFecha;
+    @FXML
+    private TextField txtSalario;
+    @FXML
+    private TextField txtEnlace;
+    @FXML
+    private TextArea txtDescripcion;
 
-    @FXML private TitledPane panelNotas;
-    @FXML private ListView<Nota> listaNotas;
-    @FXML private TextField txtNuevaNota;
-    @FXML private Button btnAgregarNota;
-    @FXML private Button btnEliminarNota;
+    @FXML
+    private TitledPane panelNotas;
+    @FXML
+    private ListView<Nota> listaNotas;
+    @FXML
+    private TextField txtNuevaNota;
+    @FXML
+    private Button btnAgregarNota;
+    @FXML
+    private Button btnEliminarNota;
 
-    @FXML private Button btnGuardar;
-    @FXML private Button btnActualizar;
-    @FXML private Button btnEliminar;
-    @FXML private Button btnLimpiar;
-    @FXML private Button btnEntrevistas;
+    @FXML
+    private Button btnGuardar;
+    @FXML
+    private Button btnActualizar;
+    @FXML
+    private Button btnEliminar;
+    @FXML
+    private Button btnLimpiar;
+    @FXML
+    private Button btnEntrevistas;
 
     private final ServicioCandidatura servicio = new ServicioCandidatura();
     private final OfertaJpaDAO ofertaJpaDAO = new OfertaJpaDAO();

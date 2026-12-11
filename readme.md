@@ -26,10 +26,16 @@ git clone "https://github.com/Yanvier-cesur/Ejercicio_IntegradorJaviDani.git"
 ## Javier García Mendoza
 ### Carpetas y sus clases:
 - Repositorio
-- JDBC
  - Data
  - Entidad
  - Negocio
+ - Hibernate
+ - ContactoController
+ - EstadisticasController
+ - Contacto.fxml
+ - Estadisticas.fxml
+
+### Actualización del pom.xml
 
 ## Daniel Molina Ruiz:
 
@@ -38,11 +44,16 @@ git clone "https://github.com/Yanvier-cesur/Ejercicio_IntegradorJaviDani.git"
 - main
 - PrincipalController
 - EntrevistaController
+- Parte de la carpeta Resources
+
 - Vista
 ### Añadidos:
 - JavaDoc
 -  README
 -  Actualización de otras clases
+- Estilo gráfico (CSS)
+- Actualización de las clases
+
 # Enlace Figma
 ``https://www.figma.com/design/QRMf1jWPTqR6qnbFt7JUN5/Tarea-Integrador-JavGDanM?node-id=0-1&t=laADxbEb6CkP8Ltp-1
 ``

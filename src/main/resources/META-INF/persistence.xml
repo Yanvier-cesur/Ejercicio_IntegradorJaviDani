@@ -8,11 +8,11 @@
     <persistence-unit name="candidaturasPU" transaction-type="RESOURCE_LOCAL">
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
 
-        <class>data.entidad.Empresa</class>
-        <class>data.entidad.Oferta</class>
-        <class>data.entidad.Entrevista</class>
-        <class>data.entidad.Contacto</class>
-        <class>data.entidad.Nota</class>
+        <class>com.cesur.javGdaniM.data.entidad.Empresa</class>
+        <class>com.cesur.javGdaniM.data.entidad.Oferta</class>
+        <class>com.cesur.javGdaniM.data.entidad.Entrevista</class>
+        <class>com.cesur.javGdaniM.data.entidad.Contacto</class>
+        <class>com.cesur.javGdaniM.data.entidad.Nota</class>
 
         <properties>
             <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>

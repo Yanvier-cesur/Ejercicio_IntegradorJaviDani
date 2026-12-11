@@ -4,6 +4,9 @@ import com.cesur.javGdaniM.data.entidad.EstadoCandidatura;
 import com.cesur.javGdaniM.data.entidad.Oferta;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.TypedQuery;
+
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -127,9 +130,53 @@ public class OfertaJpaDAO implements TransactionalDAO<Oferta> {
     public List<Object[]> contarOfertasPorMesPostulacion() {
         try (EntityManager em = JpaUtil.getEntityManager()) {
             return em.createQuery(
-                    "SELECT year(o.fecha), month(o.fecha), COUNT(o.id) FROM Oferta o WHERE o.fecha IS NOT NULL GROUP BY year(o.fecha), month(o.fecha) ORDER BY year(o.fecha), month(o.fecha)",
+                    "SELECT YEAR(o.fecha), MONTH(o.fecha), COUNT(o.id) " +
+                            "FROM Oferta o " +
+                            "WHERE o.fecha IS NOT NULL " +
+                            "GROUP BY YEAR(o.fecha), MONTH(o.fecha) " +
+                            "ORDER BY YEAR(o.fecha) DESC, MONTH(o.fecha) DESC",
                     Object[].class
             ).getResultList();
+        }
+    }
+
+    public List<Oferta> search(Long empresaId, EstadoCandidatura estado, Double salarioMin, LocalDate desdeFecha) {
+        try (EntityManager em = JpaUtil.getEntityManager()) {
+            StringBuilder jpql = new StringBuilder(
+                    "SELECT DISTINCT o FROM Oferta o JOIN FETCH o.empresa WHERE 1=1"
+            );
+
+            if (empresaId != null) {
+                jpql.append(" AND o.empresa.id = :empresaId");
+            }
+            if (estado != null) {
+                jpql.append(" AND o.estadoCandidatura = :estado");
+            }
+            if (salarioMin != null) {
+                jpql.append(" AND o.salario >= :salarioMin");
+            }
+            if (desdeFecha != null) {
+                jpql.append(" AND o.fecha >= :desdeFecha");
+            }
+
+            jpql.append(" ORDER BY o.fecha DESC");
+
+            TypedQuery<Oferta> query = em.createQuery(jpql.toString(), Oferta.class);
+
+            if (empresaId != null) {
+                query.setParameter("empresaId", empresaId);
+            }
+            if (estado != null) {
+                query.setParameter("estado", estado);
+            }
+            if (salarioMin != null) {
+                query.setParameter("salarioMin", salarioMin);
+            }
+            if (desdeFecha != null) {
+                query.setParameter("desdeFecha", desdeFecha);
+            }
+
+            return query.getResultList();
         }
     }
 }

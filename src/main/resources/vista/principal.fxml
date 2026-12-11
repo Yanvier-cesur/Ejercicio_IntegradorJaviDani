@@ -17,6 +17,8 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
+<?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.control.ListView?>
 <BorderPane prefHeight="680.0" prefWidth="1120.0"
             xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
@@ -63,7 +65,7 @@
     </center>
 
     <right>
-        <VBox spacing="10.0" prefWidth="340.0">
+        <VBox spacing="10.0" prefWidth="350.0">
             <padding>
                 <Insets top="4.0" right="14.0" bottom="12.0" left="10.0"/>
             </padding>
@@ -96,11 +98,7 @@
                 <Label text="Descripción" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
                 <TextArea fx:id="txtDescripcion" prefRowCount="2" wrapText="true" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
 
-                <Label text="Notas" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
-                <TextArea fx:id="txtNotas" prefRowCount="2" wrapText="true" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
-
                 <rowConstraints>
-                    <RowConstraints/>
                     <RowConstraints/>
                     <RowConstraints/>
                     <RowConstraints/>
@@ -110,6 +108,17 @@
                     <RowConstraints/>
                 </rowConstraints>
             </GridPane>
+
+            <TitledPane fx:id="panelNotas" text="Notas de la oferta (0)" expanded="true">
+                <VBox spacing="6.0">
+                    <ListView fx:id="listaNotas" prefHeight="115.0"/>
+                    <HBox spacing="6.0">
+                        <TextField fx:id="txtNuevaNota" promptText="Escribe una nota..." HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="btnAgregarNota" text="Añadir" onAction="#onAgregarNota"/>
+                    </HBox>
+                    <Button fx:id="btnEliminarNota" text="Eliminar nota seleccionada" onAction="#onEliminarNota" maxWidth="Infinity"/>
+                </VBox>
+            </TitledPane>
 
             <HBox spacing="8.0">
                 <Button fx:id="btnGuardar" text="Guardar" onAction="#onGuardarOferta" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>

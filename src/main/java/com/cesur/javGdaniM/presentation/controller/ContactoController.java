@@ -221,7 +221,7 @@ public class ContactoController {
     }
 
     @FXML
-    private void onLimpiarFormulario() {
+    void onLimpiarFormulario() {
         tablaContactos.getSelectionModel().clearSelection();
         txtNombre.clear();
         comboEmpresa.setValue(null);
@@ -245,7 +245,7 @@ public class ContactoController {
         }
     }
 
-    private void mostrarAlerta(Alert.AlertType tipo, String mensaje) {
+    void mostrarAlerta(Alert.AlertType tipo, String mensaje) {
         Alert alert = new Alert(tipo);
         alert.setTitle("Gestión de Contactos");
         alert.setHeaderText(null);

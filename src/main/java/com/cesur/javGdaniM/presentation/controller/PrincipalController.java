@@ -25,6 +25,8 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
@@ -45,72 +47,47 @@ public class PrincipalController {
 
     private static final DateTimeFormatter FORMATO_FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-    @FXML
-    private Button btnMigrarCsv;
-    @FXML
-    private ComboBox<Empresa> comboFiltroEmpresa;
-    @FXML
-    private ComboBox<EstadoCandidatura> comboFiltroEstado;
-    @FXML
-    private TextField txtFiltroSalarioMin;
-    @FXML
-    private DatePicker dateFiltroDesde;
-    @FXML
-    private Button btnFiltrar;
-    @FXML
-    private Button btnLimpiarFiltros;
+    @FXML private TabPane tabPanePrincipal;
+    @FXML private Tab tabContactos;
+    @FXML private Tab tabEstadisticas;
+    @FXML private ContactoController vistaContactosController;
+    @FXML private EstadisticasController vistaEstadisticasController;
 
-    @FXML
-    private TableView<Oferta> tablaOfertas;
-    @FXML
-    private TableColumn<Oferta, Long> colId;
-    @FXML
-    private TableColumn<Oferta, String> colTitulo;
-    @FXML
-    private TableColumn<Oferta, String> colEmpresa;
-    @FXML
-    private TableColumn<Oferta, EstadoCandidatura> colEstado;
-    @FXML
-    private TableColumn<Oferta, LocalDate> colFecha;
-    @FXML
-    private TableColumn<Oferta, Double> colSalario;
+    @FXML private Button btnMigrarCsv;
+    @FXML private ComboBox<Empresa> comboFiltroEmpresa;
+    @FXML private ComboBox<EstadoCandidatura> comboFiltroEstado;
+    @FXML private TextField txtFiltroSalarioMin;
+    @FXML private DatePicker dateFiltroDesde;
+    @FXML private Button btnFiltrar;
+    @FXML private Button btnLimpiarFiltros;
 
-    @FXML
-    private TextField txtTitulo;
-    @FXML
-    private ComboBox<Empresa> comboEmpresa;
-    @FXML
-    private ComboBox<EstadoCandidatura> comboEstado;
-    @FXML
-    private DatePicker dateFecha;
-    @FXML
-    private TextField txtSalario;
-    @FXML
-    private TextField txtEnlace;
-    @FXML
-    private TextArea txtDescripcion;
+    @FXML private TableView<Oferta> tablaOfertas;
+    @FXML private TableColumn<Oferta, Long> colId;
+    @FXML private TableColumn<Oferta, String> colTitulo;
+    @FXML private TableColumn<Oferta, String> colEmpresa;
+    @FXML private TableColumn<Oferta, EstadoCandidatura> colEstado;
+    @FXML private TableColumn<Oferta, LocalDate> colFecha;
+    @FXML private TableColumn<Oferta, Double> colSalario;
 
-    @FXML
-    private TitledPane panelNotas;
-    @FXML
-    private ListView<Nota> listaNotas;
-    @FXML
-    private TextField txtNuevaNota;
-    @FXML
-    private Button btnAgregarNota;
-    @FXML
-    private Button btnEliminarNota;
+    @FXML private TextField txtTitulo;
+    @FXML private ComboBox<Empresa> comboEmpresa;
+    @FXML private ComboBox<EstadoCandidatura> comboEstado;
+    @FXML private DatePicker dateFecha;
+    @FXML private TextField txtSalario;
+    @FXML private TextField txtEnlace;
+    @FXML private TextArea txtDescripcion;
 
-    @FXML
-    private Button btnGuardar;
-    @FXML
-    private Button btnActualizar;
-    @FXML
-    private Button btnEliminar;
-    @FXML
-    private Button btnLimpiar;
-    @FXML
-    private Button btnEntrevistas;
+    @FXML private TitledPane panelNotas;
+    @FXML private ListView<Nota> listaNotas;
+    @FXML private TextField txtNuevaNota;
+    @FXML private Button btnAgregarNota;
+    @FXML private Button btnEliminarNota;
+
+    @FXML private Button btnGuardar;
+    @FXML private Button btnActualizar;
+    @FXML private Button btnEliminar;
+    @FXML private Button btnLimpiar;
+    @FXML private Button btnEntrevistas;
 
     private final ServicioCandidatura servicio = new ServicioCandidatura();
     private final OfertaJpaDAO ofertaJpaDAO = new OfertaJpaDAO();
@@ -125,8 +102,23 @@ public class PrincipalController {
         configurarNotas();
         configurarBindings();
         configurarSeleccionTabla();
+        configurarNavegacionPestanas();
         refrescarEmpresas();
         refrescarOfertas(servicio.obtenerTodas());
+    }
+
+    private void configurarNavegacionPestanas() {
+        if (tabPanePrincipal == null) {
+            return;
+        }
+        tabPanePrincipal.getSelectionModel().selectedItemProperty().addListener((obs, oldTab, newTab) -> {
+            if (newTab == tabContactos && vistaContactosController != null) {
+                vistaContactosController.refrescarEmpresas();
+                vistaContactosController.refrescarContactos();
+            } else if (newTab == tabEstadisticas && vistaEstadisticasController != null) {
+                vistaEstadisticasController.refrescarEstadisticas();
+            }
+        });
     }
 
     private void configurarTabla() {

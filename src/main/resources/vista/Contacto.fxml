@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.cesur.javGdaniM.presentation.controller.ContactoController">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10.0">
+            <padding>
+                <Insets top="12.0" right="14.0" bottom="10.0" left="14.0"/>
+            </padding>
+            <Label text="Gestión de Contactos" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+            <ComboBox fx:id="comboFiltroEmpresa" promptText="Filtrar por empresa" prefWidth="210.0"/>
+            <Button fx:id="btnLimpiarFiltro" text="Mostrar todos" onAction="#onLimpiarFiltro"/>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox spacing="6.0">
+            <padding>
+                <Insets top="4.0" right="10.0" bottom="12.0" left="14.0"/>
+            </padding>
+            <TableView fx:id="tablaContactos" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colId" text="ID" prefWidth="55.0"/>
+                    <TableColumn fx:id="colNombre" text="Nombre" prefWidth="190.0"/>
+                    <TableColumn fx:id="colEmpresa" text="Empresa" prefWidth="180.0"/>
+                    <TableColumn fx:id="colCargo" text="Cargo" prefWidth="150.0"/>
+                    <TableColumn fx:id="colEmail" text="Email" prefWidth="200.0"/>
+                    <TableColumn fx:id="colTelefono" text="Teléfono" prefWidth="120.0"/>
+                </columns>
+            </TableView>
+        </VBox>
+    </center>
+
+    <right>
+        <VBox spacing="10.0" prefWidth="340.0">
+            <padding>
+                <Insets top="4.0" right="14.0" bottom="12.0" left="10.0"/>
+            </padding>
+            <Label text="Detalle de contacto" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+
+            <GridPane hgap="8.0" vgap="8.0">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="85.0" prefWidth="90.0"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+
+                <Label text="Nombre *" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtNombre" promptText="Ej. Laura Gómez" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                <Label text="Empresa *" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="comboEmpresa" promptText="Selecciona empresa" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                <Label text="Cargo" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtCargo" promptText="Ej. Tech Recruiter" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                <Label text="Email" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtEmail" promptText="nombre@empresa.com" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                <Label text="Teléfono" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtTelefono" promptText="600 123 456" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+                <rowConstraints>
+                    <RowConstraints/>
+                    <RowConstraints/>
+                    <RowConstraints/>
+                    <RowConstraints/>
+                    <RowConstraints/>
+                </rowConstraints>
+            </GridPane>
+
+            <HBox spacing="8.0">
+                <Button fx:id="btnGuardar" text="Guardar" onAction="#onGuardarContacto" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <Button fx:id="btnActualizar" text="Actualizar" onAction="#onActualizarContacto" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            </HBox>
+
+            <HBox spacing="8.0">
+                <Button fx:id="btnEliminar" text="Eliminar" onAction="#onEliminarContacto" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <Button fx:id="btnLimpiar" text="Limpiar" onAction="#onLimpiarFormulario" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            </HBox>
+        </VBox>
+    </right>
+</BorderPane>

@@ -43,8 +43,10 @@ public class RepositorioAplicacion {
     }
 
     public String convertirObjetoALinea(Oferta aplicacion) {
-        String nombreEmpresa = (aplicacion.getEmpresa() != null && aplicacion.getEmpresa().nombre != null)
-                ? aplicacion.getEmpresa().nombre
+        long idValor = aplicacion.getId() != null ? aplicacion.getId() : 0L;
+        String titulo = aplicacion.getTitulo() != null ? aplicacion.getTitulo() : "";
+        String nombreEmpresa = (aplicacion.getEmpresa() != null && aplicacion.getEmpresa().getNombre() != null)
+                ? aplicacion.getEmpresa().getNombre()
                 : "";
         String estado = aplicacion.getEstadoCandidatura() != null
                 ? aplicacion.getEstadoCandidatura().name()
@@ -54,8 +56,8 @@ public class RepositorioAplicacion {
                 : "";
 
         return String.format("%d,%s,%s,%s,%s",
-                aplicacion.getId(),
-                escaparComas(aplicacion.getTitulo()),
+                idValor,
+                escaparComas(titulo),
                 escaparComas(nombreEmpresa),
                 escaparComas(estado),
                 escaparComas(fecha)
@@ -66,10 +68,13 @@ public class RepositorioAplicacion {
         String[] partes = linea.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)", -1);
         if (partes.length >= 5) {
             Empresa empresa = new Empresa();
-            empresa.nombre = quitarComillas(partes[2]);
+            empresa.setNombre(quitarComillas(partes[2]));
 
             Oferta oferta = new Oferta();
-            oferta.setId(Integer.parseInt(quitarComillas(partes[0])));
+            String idStr = quitarComillas(partes[0]);
+            if (!idStr.isEmpty()) {
+                oferta.setId(Long.parseLong(idStr));
+            }
             oferta.setTitulo(quitarComillas(partes[1]));
             oferta.setEmpresa(empresa);
 
@@ -87,6 +92,7 @@ public class RepositorioAplicacion {
         }
         return null;
     }
+
     private void asegurarFicheroExiste(String fichero) {
         Path path = Paths.get(fichero);
         if (!Files.exists(path)) {
@@ -177,4 +183,3 @@ public class RepositorioAplicacion {
         }
     }
 }
-

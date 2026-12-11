@@ -1,34 +1,57 @@
 USE IntegradorJaviDani;
 
-CREATE TABLE IF NOT EXISTS empresa (
-                                       id INT AUTO_INCREMENT PRIMARY KEY,
-                                       nombre VARCHAR(150) NOT NULL,
-                                       sector VARCHAR(100),
-                                       web VARCHAR(255),
-                                       fecha_registro DATE
+DROP TABLE IF EXISTS nota;
+DROP TABLE IF EXISTS entrevista;
+DROP TABLE IF EXISTS oferta;
+DROP TABLE IF EXISTS contacto;
+DROP TABLE IF EXISTS empresa;
+
+CREATE TABLE empresa (
+                         id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                         nombre VARCHAR(150) NOT NULL,
+                         sector VARCHAR(100),
+                         web VARCHAR(255),
+                         fecha_registro DATE
 );
 
-CREATE TABLE IF NOT EXISTS oferta (
-                                      id INT AUTO_INCREMENT PRIMARY KEY,
-                                      id_empresa INT NOT NULL,
-                                      titulo VARCHAR(150) NOT NULL,
-                                      descripcion TEXT,
-                                      estado VARCHAR(30) NOT NULL,
-                                      fecha_postulacion DATE NOT NULL,
-                                      enlace VARCHAR(255),
-                                      salario DOUBLE,
-                                      notas TEXT,
-                                      CONSTRAINT fk_oferta_empresa FOREIGN KEY (id_empresa) REFERENCES empresa(id)
+CREATE TABLE oferta (
+                        id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                        empresa_id BIGINT NOT NULL,
+                        titulo VARCHAR(150) NOT NULL,
+                        descripcion TEXT,
+                        estado_candidatura VARCHAR(30) NOT NULL,
+                        fecha DATE,
+                        enlace VARCHAR(255),
+                        salario DOUBLE,
+                        CONSTRAINT fk_oferta_empresa FOREIGN KEY (empresa_id) REFERENCES empresa(id)
 );
 
-CREATE TABLE IF NOT EXISTS entrevista (
-                                          id INT AUTO_INCREMENT PRIMARY KEY,
-                                          id_oferta INT NOT NULL,
-                                          fecha DATE NOT NULL,
-                                          tipo VARCHAR(50),
-                                          notas TEXT,
-                                          resultado VARCHAR(30),
-                                          CONSTRAINT fk_entrevista_oferta FOREIGN KEY (id_oferta) REFERENCES oferta(id)
+CREATE TABLE entrevista (
+                            id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                            oferta_id BIGINT NOT NULL,
+                            fecha DATE NOT NULL,
+                            tipo VARCHAR(50),
+                            notas TEXT,
+                            resultado VARCHAR(30),
+                            CONSTRAINT fk_entrevista_oferta FOREIGN KEY (oferta_id) REFERENCES oferta(id)
+);
+
+CREATE TABLE contacto (
+                          id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                          empresa_id BIGINT NOT NULL,
+                          nombre VARCHAR(150) NOT NULL,
+                          cargo VARCHAR(100),
+                          email VARCHAR(150),
+                          telefono VARCHAR(50),
+                          CONSTRAINT fk_contacto_empresa FOREIGN KEY (empresa_id) REFERENCES empresa(id)
+);
+
+CREATE TABLE nota (
+                      id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                      oferta_id BIGINT NOT NULL,
+                      contenido TEXT NOT NULL,
+                      fecha_creacion DATETIME NOT NULL,
+                      CONSTRAINT fk_nota_oferta FOREIGN KEY (oferta_id) REFERENCES oferta(id)
 );
 
 INSERT INTO empresa (id, nombre, sector, web, fecha_registro) VALUES
@@ -42,4 +65,3 @@ INSERT INTO empresa (id, nombre, sector, web, fecha_registro) VALUES
                                                                   (8, 'Viewnext', 'Desarrollo de Software', 'https://www.viewnext.com', '2026-07-14'),
                                                                   (9, 'Minsait', 'Soluciones Digitales', 'https://www.minsait.com', '2026-09-02'),
                                                                   (10, 'Globant España', 'Ingeniería Digital', 'https://www.globant.com/es', '2026-10-19');
-

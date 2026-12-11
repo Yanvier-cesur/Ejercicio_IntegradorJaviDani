@@ -8,29 +8,42 @@ import com.cesur.javGdaniM.data.repositorio.OfertaJpaDAO;
 import com.cesur.javGdaniM.negocio.excepcion.FechaInvalidaException;
 import com.cesur.javGdaniM.negocio.excepcion.IdNoEncontradoException;
 import com.cesur.javGdaniM.negocio.servicio.ServicioCandidatura;
+import javafx.beans.binding.Bindings;
+import javafx.beans.binding.BooleanBinding;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TitledPane;
 import javafx.stage.FileChooser;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 import java.io.File;
+import java.io.IOException;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 public class PrincipalController {
+
+    private static final DateTimeFormatter FORMATO_FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     @FXML private Button btnMigrarCsv;
     @FXML private ComboBox<Empresa> comboFiltroEmpresa;
@@ -55,7 +68,12 @@ public class PrincipalController {
     @FXML private TextField txtSalario;
     @FXML private TextField txtEnlace;
     @FXML private TextArea txtDescripcion;
-    @FXML private TextArea txtNotas;
+
+    @FXML private TitledPane panelNotas;
+    @FXML private ListView<Nota> listaNotas;
+    @FXML private TextField txtNuevaNota;
+    @FXML private Button btnAgregarNota;
+    @FXML private Button btnEliminarNota;
 
     @FXML private Button btnGuardar;
     @FXML private Button btnActualizar;
@@ -66,12 +84,15 @@ public class PrincipalController {
     private final ServicioCandidatura servicio = new ServicioCandidatura();
     private final OfertaJpaDAO ofertaJpaDAO = new OfertaJpaDAO();
     private final ObservableList<Oferta> ofertasObs = FXCollections.observableArrayList();
-    private Oferta ofertaSeleccionada;
+    private final ObservableList<Nota> notasObs = FXCollections.observableArrayList();
+    private final ObjectProperty<Oferta> ofertaSeleccionadaProp = new SimpleObjectProperty<>(null);
 
     @FXML
     public void initialize() {
         configurarTabla();
         configurarCombos();
+        configurarNotas();
+        configurarBindings();
         configurarSeleccionTabla();
         refrescarEmpresas();
         refrescarOfertas(servicio.obtenerTodas());
@@ -116,11 +137,49 @@ public class PrincipalController {
         });
     }
 
+    private void configurarNotas() {
+        listaNotas.setItems(notasObs);
+        listaNotas.setCellFactory(lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(Nota nota, boolean empty) {
+                super.updateItem(nota, empty);
+                if (empty || nota == null) {
+                    setText(null);
+                } else {
+                    String fecha = nota.getFechaCreacion() != null
+                            ? nota.getFechaCreacion().format(FORMATO_FECHA_HORA)
+                            : "";
+                    setText(fecha.isBlank() ? nota.getContenido() : "[" + fecha + "] " + nota.getContenido());
+                }
+            }
+        });
+        panelNotas.textProperty().bind(
+                Bindings.concat("Notas de la oferta (", Bindings.size(notasObs), ")")
+        );
+    }
+
+    private void configurarBindings() {
+        ofertaSeleccionadaProp.bind(tablaOfertas.getSelectionModel().selectedItemProperty());
+        BooleanBinding sinOfertaSeleccionada = ofertaSeleccionadaProp.isNull();
+
+        btnActualizar.disableProperty().bind(sinOfertaSeleccionada);
+        btnEliminar.disableProperty().bind(sinOfertaSeleccionada);
+        btnEntrevistas.disableProperty().bind(sinOfertaSeleccionada);
+
+        btnAgregarNota.disableProperty().bind(
+                sinOfertaSeleccionada.or(txtNuevaNota.textProperty().isEmpty())
+        );
+        btnEliminarNota.disableProperty().bind(
+                listaNotas.getSelectionModel().selectedItemProperty().isNull()
+        );
+    }
+
     private void configurarSeleccionTabla() {
-        tablaOfertas.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
-            ofertaSeleccionada = newVal;
+        ofertaSeleccionadaProp.addListener((obs, oldVal, newVal) -> {
             if (newVal != null) {
                 cargarOfertaEnFormulario(newVal);
+            } else {
+                notasObs.clear();
             }
         });
     }
@@ -133,14 +192,7 @@ public class PrincipalController {
         txtEnlace.setText(oferta.getEnlace());
         txtDescripcion.setText(oferta.getDescripcion());
 
-        List<Nota> notasOferta = oferta.getId() != null
-                ? servicio.obtenerNotasPorOferta(oferta.getId())
-                : List.of();
-        String textoNotas = notasOferta.stream()
-                .map(Nota::getContenido)
-                .filter(Objects::nonNull)
-                .collect(Collectors.joining(System.lineSeparator()));
-        txtNotas.setText(textoNotas);
+        refrescarNotasOferta(oferta.getId());
 
         if (oferta.getEmpresa() != null && oferta.getEmpresa().getId() != null) {
             for (Empresa emp : comboEmpresa.getItems()) {
@@ -151,6 +203,52 @@ public class PrincipalController {
             }
         } else {
             comboEmpresa.setValue(null);
+        }
+    }
+
+    private void refrescarNotasOferta(Long ofertaId) {
+        if (ofertaId == null) {
+            notasObs.clear();
+            return;
+        }
+        notasObs.setAll(servicio.obtenerNotasPorOferta(ofertaId));
+    }
+
+    @FXML
+    private void onAgregarNota() {
+        Oferta seleccionada = ofertaSeleccionadaProp.get();
+        if (seleccionada == null || seleccionada.getId() == null) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Selecciona primero una oferta.");
+            return;
+        }
+        String contenido = txtNuevaNota.getText() != null ? txtNuevaNota.getText().trim() : "";
+        if (contenido.isBlank()) {
+            mostrarAlerta(Alert.AlertType.WARNING, "La nota no puede estar vacía.");
+            return;
+        }
+        try {
+            servicio.crearNota(seleccionada.getId(), contenido);
+            txtNuevaNota.clear();
+            refrescarNotasOferta(seleccionada.getId());
+        } catch (Exception e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error al guardar la nota: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void onEliminarNota() {
+        Nota notaSel = listaNotas.getSelectionModel().getSelectedItem();
+        Oferta seleccionada = ofertaSeleccionadaProp.get();
+        if (notaSel == null || notaSel.getId() == null) {
+            return;
+        }
+        try {
+            servicio.eliminarNota(notaSel.getId());
+            if (seleccionada != null) {
+                refrescarNotasOferta(seleccionada.getId());
+            }
+        } catch (Exception e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error al eliminar la nota: " + e.getMessage());
         }
     }
 
@@ -178,7 +276,6 @@ public class PrincipalController {
             double salario = parsearSalario(txtSalario.getText());
             String enlace = txtEnlace.getText() != null ? txtEnlace.getText().trim() : "";
             String descripcion = txtDescripcion.getText() != null ? txtDescripcion.getText().trim() : "";
-            String notasTexto = txtNotas.getText() != null ? txtNotas.getText().trim() : "";
 
             Oferta creada = servicio.anadirCandidatura(titulo, empresa.getId(), estado, fecha);
 
@@ -190,8 +287,9 @@ public class PrincipalController {
                 ofertaJpaDAO.update(creada);
             }
 
-            if (!notasTexto.isBlank() && creada.getId() != null) {
-                servicio.crearNota(creada.getId(), notasTexto);
+            String notaInicial = txtNuevaNota.getText() != null ? txtNuevaNota.getText().trim() : "";
+            if (!notaInicial.isBlank() && creada.getId() != null) {
+                servicio.crearNota(creada.getId(), notaInicial);
             }
 
             refrescarOfertas(servicio.obtenerTodas());
@@ -206,7 +304,8 @@ public class PrincipalController {
 
     @FXML
     private void onActualizarOferta() {
-        if (ofertaSeleccionada == null || ofertaSeleccionada.getId() == null) {
+        Oferta seleccionada = ofertaSeleccionadaProp.get();
+        if (seleccionada == null || seleccionada.getId() == null) {
             mostrarAlerta(Alert.AlertType.WARNING, "Selecciona primero una oferta de la tabla.");
             return;
         }
@@ -226,7 +325,7 @@ public class PrincipalController {
             double salario = parsearSalario(txtSalario.getText());
 
             Oferta actualizada = new Oferta();
-            actualizada.setId(ofertaSeleccionada.getId());
+            actualizada.setId(seleccionada.getId());
             actualizada.setTitulo(titulo);
             actualizada.setEmpresa(empresa);
             actualizada.setEstadoCandidatura(estado);
@@ -236,18 +335,6 @@ public class PrincipalController {
             actualizada.setDescripcion(txtDescripcion.getText() != null ? txtDescripcion.getText().trim() : "");
 
             ofertaJpaDAO.update(actualizada);
-
-            String notasTexto = txtNotas.getText() != null ? txtNotas.getText().trim() : "";
-            if (!notasTexto.isBlank()) {
-                List<Nota> notasExistentes = servicio.obtenerNotasPorOferta(ofertaSeleccionada.getId());
-                if (notasExistentes.isEmpty()) {
-                    servicio.crearNota(ofertaSeleccionada.getId(), notasTexto);
-                } else {
-                    Nota primera = notasExistentes.get(0);
-                    primera.setContenido(notasTexto);
-                    servicio.actualizarNota(primera);
-                }
-            }
 
             refrescarOfertas(servicio.obtenerTodas());
             mostrarAlerta(Alert.AlertType.INFORMATION, "Oferta actualizada correctamente.");
@@ -260,13 +347,14 @@ public class PrincipalController {
 
     @FXML
     private void onEliminarOferta() {
-        if (ofertaSeleccionada == null || ofertaSeleccionada.getId() == null) {
+        Oferta seleccionada = ofertaSeleccionadaProp.get();
+        if (seleccionada == null || seleccionada.getId() == null) {
             mostrarAlerta(Alert.AlertType.WARNING, "Selecciona primero una oferta de la tabla.");
             return;
         }
         try {
-            servicio.buscarPorId(Math.toIntExact(ofertaSeleccionada.getId()));
-            ofertaJpaDAO.deleteById(ofertaSeleccionada.getId());
+            servicio.buscarPorId(Math.toIntExact(seleccionada.getId()));
+            ofertaJpaDAO.deleteById(seleccionada.getId());
             refrescarOfertas(servicio.obtenerTodas());
             onLimpiarFormulario();
             mostrarAlerta(Alert.AlertType.INFORMATION, "Oferta eliminada correctamente.");
@@ -310,7 +398,6 @@ public class PrincipalController {
 
     @FXML
     private void onLimpiarFormulario() {
-        ofertaSeleccionada = null;
         tablaOfertas.getSelectionModel().clearSelection();
         txtTitulo.clear();
         comboEmpresa.setValue(null);
@@ -319,7 +406,8 @@ public class PrincipalController {
         txtSalario.clear();
         txtEnlace.clear();
         txtDescripcion.clear();
-        txtNotas.clear();
+        txtNuevaNota.clear();
+        notasObs.clear();
     }
 
     @FXML
@@ -344,19 +432,35 @@ public class PrincipalController {
 
     @FXML
     private void onAbrirEntrevistas() {
-        if (ofertaSeleccionada == null) {
+        Oferta seleccionada = ofertaSeleccionadaProp.get();
+        if (seleccionada == null) {
             mostrarAlerta(Alert.AlertType.WARNING, "Selecciona una oferta para gestionar sus entrevistas.");
             return;
         }
-        mostrarAlerta(Alert.AlertType.INFORMATION,
-                "Oferta seleccionada: " + ofertaSeleccionada.getTitulo() + " (ID " + ofertaSeleccionada.getId() + ")");
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/vista/entrevistas.fxml"));
+            Parent root = loader.load();
+
+            EntrevistaController controller = loader.getController();
+            controller.setOferta(seleccionada);
+
+            Stage stage = new Stage();
+            stage.setTitle("Entrevistas — " + seleccionada.getTitulo());
+            stage.initModality(Modality.WINDOW_MODAL);
+            stage.initOwner(btnEntrevistas.getScene().getWindow());
+            stage.setScene(new Scene(root));
+            stage.showAndWait();
+
+            refrescarOfertas(servicio.obtenerTodas());
+        } catch (IOException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "No se pudo abrir la ventana de entrevistas: " + e.getMessage());
+        }
     }
 
     private void refrescarEmpresas() {
         List<Empresa> empresas = servicio.obtenerEmpresas();
         comboEmpresa.setItems(FXCollections.observableArrayList(empresas));
         comboFiltroEmpresa.setItems(FXCollections.observableArrayList(empresas));
-        System.out.println("Empresas: " + empresas.size());
     }
 
     private void refrescarOfertas(List<Oferta> ofertas) {

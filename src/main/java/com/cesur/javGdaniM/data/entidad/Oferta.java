@@ -57,7 +57,8 @@ public class Oferta {
         this.salario = salario;
     }
 
-    // Métodos helper para mantener sincronizada la relación bidireccional
+
+
     public void addEntrevista(Entrevista entrevista) {
         entrevistas.add(entrevista);
         entrevista.setOferta(this);
